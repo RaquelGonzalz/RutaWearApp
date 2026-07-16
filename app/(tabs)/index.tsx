@@ -1,98 +1,202 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { WatchAppIcon } from "@/components/WatchAppIcon";
+import { WatchFrame } from "@/components/WatchFrame";
+import { useAuth } from "@/context/AuthContext";
+import { useNotifications } from "@/context/NotificationContext";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function WatchMenuScreen() {
+  const { user } = useAuth();
+  const { unreadCount } = useNotifications();
 
-export default function HomeScreen() {
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      setTime(
+        new Date().toLocaleTimeString("es-MX", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      );
+    };
+
+    update();
+
+    const timer = setInterval(update, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ScrollView contentContainerStyle={styles.page}>
+      <WatchFrame>
+        <View style={styles.menuScreen}>
+          <Text style={styles.time}>{time}</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+          <Text style={styles.greeting}>
+            Hola, {user?.name ?? "Repartidor"}
+          </Text>
+
+          <View style={styles.menuGrid}>
+            <View style={styles.row}>
+              <WatchAppIcon
+                title="Pedido"
+                icon="cube"
+                color="#F43F5E"
+                size="medium"
+                onPress={() =>
+                  router.push("/(tabs)/pedido")
+                }
+              />
+
+              <WatchAppIcon
+                title="Ruta"
+                icon="navigate"
+                color="#3B82F6"
+                size="large"
+                onPress={() =>
+                  router.push("/(tabs)/ruta")
+                }
+              />
+
+              <WatchAppIcon
+                title="Avisos"
+                icon={
+                  unreadCount > 0
+                    ? "notifications"
+                    : "notifications-outline"
+                }
+                color="#8B5CF6"
+                size="medium"
+                onPress={() =>
+                  router.push(
+                    "/(tabs)/notificaciones"
+                  )
+                }
+              />
+            </View>
+
+            <View style={styles.row}>
+              <WatchAppIcon
+                title="Perfil"
+                icon="person"
+                color="#F97316"
+                size="small"
+                onPress={() =>
+                  router.push("/(tabs)/perfil")
+                }
+              />
+
+              <WatchAppIcon
+                title="Historial"
+                icon="time"
+                color="#10B981"
+                size="medium"
+                onPress={() =>
+                  router.push("/historial")
+                }
+              />
+
+              <WatchAppIcon
+                title="Estado"
+                icon="pulse"
+                color="#EC4899"
+                size="small"
+                onPress={() =>
+                  router.push("/(tabs)/ruta")
+                }
+              />
+            </View>
+
+            <View style={styles.row}>
+              <WatchAppIcon
+                title="Batería"
+                icon="battery-half"
+                color="#14B8A6"
+                size="small"
+                onPress={() =>
+                  router.push("/(tabs)/perfil")
+                }
+              />
+
+              <WatchAppIcon
+                title="Entregas"
+                icon="checkmark-done-circle"
+                color="#22C55E"
+                size="medium"
+                onPress={() =>
+                  router.push("/historial")
+                }
+              />
+
+              <WatchAppIcon
+                title="Cerrar"
+                icon="power"
+                color="#EF4444"
+                size="small"
+                onPress={() =>
+                  router.push("/(tabs)/perfil")
+                }
+              />
+            </View>
+          </View>
+        </View>
+      </WatchFrame>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  page: {
+    flexGrow: 1,
+    minHeight: "100%",
+    backgroundColor: "#000000",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
+    paddingVertical: 6,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  menuScreen: {
+    flex: 1,
+    width: "100%",
+    paddingTop: 27,
+    paddingHorizontal: 20,
+    paddingBottom: 25,
+    alignItems: "center",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+
+  time: {
+    color: "#FFFFFF",
+    fontSize: 24,
+    fontWeight: "800",
+  },
+
+  greeting: {
+    color: "#92A0B2",
+    fontSize: 10,
+    marginTop: 2,
+    marginBottom: 9,
+  },
+
+  menuGrid: {
+    flex: 1,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  row: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
